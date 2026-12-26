@@ -241,10 +241,20 @@
         const digits = i;
         while (i < src.length && src[i] >= '0' && src[i] <= '9') i++;
         const n = i - digits;
-        const rest = src[i];
-        const isInt = n > 0 && rest !== '.' && rest !== 'e' && rest !== 'E';
+        let isFloat = false;
+        if (src[i] === '.') {
+          isFloat = true;
+          i++;
+          while (i < src.length && src[i] >= '0' && src[i] <= '9') i++;
+        }
+        if (src[i] === 'e' || src[i] === 'E') {
+          isFloat = true;
+          i++;
+          if (src[i] === '+' || src[i] === '-') i++;
+          while (i < src.length && src[i] >= '0' && src[i] <= '9') i++;
+        }
         const token = src.slice(start, i);
-        if (isInt && n >= 16 && src[start] !== '-') out += `"${src.slice(digits, i)}"`;
+        if (!isFloat && n >= 16 && src[start] !== '-') out += `"${src.slice(digits, i)}"`;
         else out += token;
         continue;
       }
